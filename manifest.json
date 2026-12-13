@@ -1,0 +1,11 @@
+{
+  "name": "Neon Wheel of Fortune",
+  "short_name": "Neon Wheel o",
+  "id": "com.kurt27.neon_wheel_of_fort_05s7fcr",
+  "version": "1.2.0",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#06b6d4",
+  "icons": []
+}

@@ -1,0 +1,9 @@
+{
+  "id": "com.kurt27.neon_wheel_of_fort_05s7fcr",
+  "version": "1.2.0",
+  "vendor": "Kurt27 Studio",
+  "type": "web",
+  "main": "index.html",
+  "title": "Neon Wheel of Fortune",
+  "icon": "icon.png"
+}

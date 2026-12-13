@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Wheel of Fortune</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            overscroll-behavior-y: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5), inset 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+        }
+        /* Custom Scrollbar for sleek lists */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#06b6d4">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 sm:p-5">
+
+    <!-- Header -->
+    <header class="w-full max-w-5xl flex items-center justify-between mb-2 sm:mb-4">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-pink-500 flex items-center justify-center neon-glow-cyan">
+                <span class="text-white font-outfit font-black text-xl sm:text-2xl">🎯</span>
+            </div>
+            <div>
+                <h1 class="font-outfit font-black text-2xl sm:text-3xl tracking-wider bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 bg-clip-text text-transparent">ÇARKIFELEK</h1>
+                <p class="text-xs text-slate-400 tracking-widest font-semibold uppercase">Smart Raffle & Picker</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button id="soundToggleBtn" onclick="toggleSound()" class="glass-panel px-3 py-2 rounded-xl hover:bg-slate-700/50 transition active:scale-95 text-sm font-semibold flex items-center space-x-1.5 text-cyan-400">
+                <svg id="soundIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span id="soundText" class="hidden sm:inline">Ses Açık</span>
+            </button>
+            <button onclick="toggleHistory()" class="glass-panel px-3 py-2 rounded-xl hover:bg-slate-700/50 transition active:scale-95 text-sm font-semibold flex items-center space-x-1 text-pink-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span class="hidden sm:inline">Kazananlar (<span id="historyCount">0</span>)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto">
+
+        <!-- Left Column: Input Panel & Presets (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+            <!-- Preset Buttons -->
+            <div class="glass-panel rounded-2xl p-3 flex flex-col gap-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Hazır Şablonlar</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="loadPreset('yesno')" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-cyan-600/30 text-cyan-300 font-semibold text-xs transition border border-cyan-500/20">Evet / Hayır</button>
+                    <button onclick="loadPreset('numbers')" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-purple-600/30 text-purple-300 font-semibold text-xs transition border border-purple-500/20">1 - 20 Sayılar</button>
+                </div>
+            </div>
+
+            <!-- List Management -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Çark Öğeleri (<span id="itemCount">0</span>)</span>
+                    <button onclick="clearItems()" class="text-xs text-rose-400 hover:underline">Tümünü Sil</button>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="newItemInput" placeholder="İsim veya sayı ekle..." class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 transition">
+                    <button onclick="addItem()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 text-white font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/20 transition active:scale-95">Ekle</button>
+                </div>
+
+                <div class="relative">
+                    <textarea id="bulkInput" rows="4" placeholder="Veya alt alta çoklu ekle..." class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-cyan-500 transition resize-none"></textarea>
+                    <button onclick="applyBulkInput()" class="absolute bottom-2 right-2 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg font-semibold transition border border-slate-600">Toplu Yükle</button>
+                </div>
+
+                <!-- Settings: Winner count & Remove option -->
+                <div class="flex flex-col gap-2 pt-2 border-t border-slate-700/50">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-300 font-semibold">Seçilecek Kişi Sayısı:</span>
+                        <input type="number" id="winnerCountInput" min="1" max="10" value="1" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center text-cyan-400 font-bold focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <label class="flex items-center space-x-2 cursor-pointer text-xs text-slate-300 select-none">
+                        <input type="checkbox" id="removeWinnerCheckbox" class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0">
+                        <span>Çıkan kazananı listeden otomatik sil</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Wheel Canvas & Spin Control (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center glass-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+            <!-- Pointer Arrow -->
+            <div class="absolute top-3 z-20 w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[28px] border-t-pink-500 drop-shadow-[0_0_10px_rgba(236,72,153,0.8)]"></div>
+
+            <!-- Canvas Container -->
+            <div class="relative flex items-center justify-center my-2">
+                <canvas id="wheelCanvas" width="360" height="360" class="w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] drop-shadow-2xl"></canvas>
+                <!-- Center Spin Button Pin -->
+                <button onclick="spinWheel()" id="spinCenterBtn" class="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-400 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-cyan-500/50 border-4 border-slate-900 text-white font-outfit font-black text-sm tracking-wider hover:scale-105 active:scale-95 transition z-10">
+                    ÇEVİR
+                </button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 w-full max-w-xs mt-2">
+                <button onclick="spinWheel()" id="spinActionBtn" class="flex-1 py-3 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-600 to-pink-500 hover:opacity-90 text-white font-outfit font-bold text-base shadow-lg shadow-indigo-500/30 transform active:scale-95 transition">
+                    ÇARKI ÇEVİR 🚀
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Credit -->
+    <footer class="w-full max-w-5xl flex justify-between items-center text-xs text-slate-400 px-2 mt-2">
+        <span>✨ Modern HTML5 Canvas & Web Audio API Çarkıfelek</span>
+        <span>Mobil Uyumlu & Hızlı Kura</span>
+    </footer>
+
+    <!-- Winner Modal / Notification Overlay -->
+    <div id="winnerModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50 transition-all">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center relative flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-pink-500 flex items-center justify-center text-3xl mb-3 shadow-lg shadow-pink-500/30">🏆</div>
+            <h3 class="font-outfit font-black text-2xl sm:text-3xl text-cyan-400 mb-1">KAZANANLAR</h3>
+            <p class="text-xs text-slate-400 mb-4">Tebrikler! Şanslı talihliler belirlendi.</p>
+            
+            <div id="winnerListContainer" class="w-full max-h-48 overflow-y-auto space-y-2 mb-6 p-2 bg-slate-900/60 rounded-2xl border border-slate-800">
+                <!-- Winners inserted dynamically -->
+            </div>
+
+            <button onclick="closeWinnerModal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 text-white font-bold transition shadow-lg shadow-cyan-500/20">
+                Harika, Devam Et!
+            </button>
+        </div>
+    </div>
+
+    <!-- History / Winners Panel Drawer Modal -->
+    <div id="historyModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 relative flex flex-col max-h-[80vh]">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-outfit font-bold text-xl text-pink-400">Tüm Kazanma Geçmişi</h3>
+                <button onclick="toggleHistory()" class="text-slate-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="fullHistoryContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 mb-4">
+                <p class="text-xs text-slate-500 text-center py-6">Henüz kazanan kaydedilmedi.</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="clearHistory()" class="flex-1 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs border border-rose-500/30 transition">Geçmişi Temizle</button>
+                <button onclick="toggleHistory()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script & Sound / Physics Engine -->
+    <script>
+        // --- Web Audio Synthesizer Engine ---
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'tick') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + 0.03);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.03);
+                osc.start(now);
+                osc.stop(now + 0.03);
+            } else if (type === 'win') {
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    g.gain.setValueAtTime(0.1, now + idx * 0.08);
+                    g.gain.linearRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+                    o.start(now + idx * 0.08);
+                    o.stop(now + idx * 0.08 + 0.25);
+                });
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btnText = document.getElementById('soundText');
+            const icon = document.getElementById('soundIcon');
+            if (soundEnabled) {
+                if(btnText) btnText.textContent = "Ses Açık";
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />`;
+            } else {
+                if(btnText) btnText.textContent = "Ses Kapalı";
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />`;
+            }
+        }
+
+        // --- Wheel Core Application State ---
+        let items = ["Ahmet", "Mehmet", "Zeynep", "Elif", "Can", "Deniz", "Burak", "Selin"];
+        let winnerHistory = [];
+        let currentAngle = 0;
+        let isSpinning = false;
+        let lastSegmentIndex = -1;
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const neonColors = [
+            '#06b6d4', // Cyan
+            '#3b82f6', // Blue
+            '#8b5cf6', // Violet
+            '#ec4899', // Pink
+            '#f43f5e', // Rose
+            '#f97316', // Orange
+            '#eab308', // Yellow
+            '#10b981'  // Emerald
+        ];
+
+        // Init App
+        updateItemListUI();
+        drawWheel();
+
+        function updateItemListUI() {
+            document.getElementById('itemCount').textContent = items.length;
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(centerX, centerY) - 10;
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (items.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = 'bold 14px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText("Lütfen öğe ekleyin", centerX, centerY);
+                return;
+            }
+
+            const arcSize = (2 * Math.PI) / items.length;
+
+            items.forEach((item, index) => {
+                const startAngle = currentAngle + index * arcSize;
+                const endAngle = startAngle + arcSize;
+
+                // Draw Segment
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = neonColors[index % neonColors.length];
+                ctx.fill();
+
+                ctx.strokeStyle = '#020617';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw Text
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + arcSize / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+                ctx.shadowBlur = 4;
+                
+                let displayText = item;
+                if (displayText.length > 14) displayText = displayText.substring(0, 12) + '...';
+                
+                ctx.fillText(displayText, radius - 20, 4);
+                ctx.restore();
+            });
+
+            // Outer Glowing Ring
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+        }
+
+        function addItem() {
+            const input = document.getElementById('newItemInput');
+            const val = input.value.trim();
+            if (!val) return;
+            items.push(val);
+            input.value = '';
+            updateItemListUI();
+        }
+
+        document.getElementById('newItemInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+
+        function applyBulkInput() {
+            const bulkText = document.getElementById('bulkInput').value.trim();
+            if (!bulkText) return;
+            const lines = bulkText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length > 0) {
+                items = items.concat(lines);
+                document.getElementById('bulkInput').value = '';
+                updateItemListUI();
+            }
+        }
+
+        function clearItems() {
+            items = [];
+            document.getElementById('newItemInput').value = '';
+            document.getElementById('bulkInput').value = '';
+            updateItemListUI();
+        }
+
+        function loadPreset(type) {
+            if (type === 'yesno') {
+                items = ["Kesinlikle Evet", "Kesinlikle Hayır", "Büyük İhtimalle", "Asla Olmaz", "Belki", "Şansı Yok"];
+            } else if (type === 'numbers') {
+                items = Array.from({length: 20}, (_, i) => (i + 1).toString());
+            }
+            updateItemListUI();
+        }
+
+        // --- Spin Mechanics with Physics Easing ---
+        function spinWheel() {
+            if (isSpinning) return;
+            if (items.length === 0) {
+                alert("Çarkı çevirmek için en az 1 öğe eklemelisiniz!");
+                return;
+            }
+
+            isSpinning = true;
+            document.getElementById('spinActionBtn').disabled = true;
+            document.getElementById('spinCenterBtn').disabled = true;
+
+            const spinRounds = 5 + Math.random() * 5;
+            const targetAngle = currentAngle + spinRounds * 2 * Math.PI + Math.random() * 2 * Math.PI;
+            const duration = 4000;
+            const startTime = performance.now();
+            const startAngle = currentAngle;
+
+            function animateSpin(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                currentAngle = startAngle + (targetAngle - startAngle) * easeOut;
+
+                const arcSize = (2 * Math.PI) / items.length;
+                const normalizedAngle = (2 * Math.PI - (currentAngle % (2 * Math.PI))) % (2 * Math.PI);
+                const currentSegment = Math.floor(normalizedAngle / arcSize);
+                if (currentSegment !== lastSegmentIndex) {
+                    playSound('tick');
+                    lastSegmentIndex = currentSegment;
+                }
+
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    isSpinning = false;
+                    document.getElementById('spinActionBtn').disabled = false;
+                    document.getElementById('spinCenterBtn').disabled = false;
+                    determineWinner();
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        function determineWinner() {
+            const countInput = parseInt(document.getElementById('winnerCountInput').value) || 1;
+            const numWinners = Math.min(countInput, items.length);
+            const removeWinner = document.getElementById('removeWinnerCheckbox').checked;
+
+            const arcSize = (2 * Math.PI) / items.length;
+            const normalizedAngle = (2 * Math.PI - (currentAngle % (2 * Math.PI))) % (2 * Math.PI);
+            
+            const selectedWinners = [];
+            let tempItems = [...items];
+
+            for (let i = 0; i < numWinners; i++) {
+                if (tempItems.length === 0) break;
+                const winningIndex = Math.floor(((normalizedAngle + i * arcSize) % (2 * Math.PI)) / arcSize) % tempItems.length;
+                const winner = tempItems[winningIndex];
+                selectedWinners.push(winner);
+                
+                if (removeWinner) {
+                    const originalIdx = items.indexOf(winner);
+                    if (originalIdx > -1) items.splice(originalIdx, 1);
+                }
+                tempItems.splice(winningIndex, 1);
+            }
+
+            playSound('win');
+            showWinnersModal(selectedWinners);
+            updateItemListUI();
+        }
+
+        // --- Winner & History UI Management ---
+        function showWinnersModal(winners) {
+            const container = document.getElementById('winnerListContainer');
+            container.innerHTML = '';
+
+            winners.forEach((w, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700/50";
+                itemDiv.innerHTML = `
+                    <span class="text-xs font-bold text-slate-400">#${index + 1} Talihli</span>
+                    <span class="font-outfit font-black text-base text-cyan-300">${w}</span>
+                `;
+                container.appendChild(itemDiv);
+
+                winnerHistory.unshift({name: w, time: new Date().toLocaleTimeString()});
+            });
+
+            document.getElementById('historyCount').textContent = winnerHistory.length;
+            updateFullHistoryUI();
+
+            const modal = document.getElementById('winnerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeWinnerModal() {
+            const modal = document.getElementById('winnerModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function toggleHistory() {
+            const modal = document.getElementById('historyModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function updateFullHistoryUI() {
+            const container = document.getElementById('fullHistoryContainer');
+            if (winnerHistory.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Henüz kazanan kaydedilmedi.</p>';
+                return;
+            }
+            container.innerHTML = '';
+            winnerHistory.forEach((h, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs";
+                div.innerHTML = `
+                    <span class="text-slate-300 font-semibold">${h.name}</span>
+                    <span class="text-slate-500">${h.time}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function clearHistory() {
+            winnerHistory = [];
+            document.getElementById('historyCount').textContent = '0';
+            updateFullHistoryUI();
+        }
+    </script>
+
+<script>
+(function(){
+  if (window.__kurt27NativeBridgeInstalled) return;
+  window.__kurt27NativeBridgeInstalled = true;
+  function isNativeAndroid() {
+    return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : window.Capacitor.platform === 'android'));
+  }
+  async function blobOrUrlToBase64(url) {
+    if (url.startsWith('data:')) {
+      const idx = url.indexOf(',');
+      return idx !== -1 ? url.slice(idx + 1) : '';
+    }
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const r = String(reader.result || '');
+        const comma = r.indexOf(',');
+        resolve(comma !== -1 ? r.slice(comma + 1) : r);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function saveAndShareNative(url, filename) {
+    const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : {};
+    const Filesystem = plugins.Filesystem;
+    const Share = plugins.Share;
+    if (!Filesystem) return false;
+    try {
+      const safeName = (filename || ('cikti_' + Date.now() + '.pdf')).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const base64Data = await blobOrUrlToBase64(url);
+      const writeRes = await Filesystem.writeFile({
+        path: safeName,
+        data: base64Data,
+        directory: 'CACHE'
+      });
+      if (Share && Share.share) {
+        await Share.share({
+          title: safeName,
+          text: safeName,
+          url: writeRes.uri,
+          dialogTitle: 'Dosyayı Kaydet veya Paylaş'
+        });
+      }
+      return true;
+    } catch (err) {
+      console.error('Kurt27 Native Dosya Köprüsü Hatası:', err);
+      return false;
+    }
+  }
+  document.addEventListener('click', function(e) {
+    if (!isNativeAndroid()) return;
+    const a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+    if (!a) return;
+    const href = a.getAttribute('href') || a.href || '';
+    if (href.startsWith('blob:') || href.startsWith('data:')) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveAndShareNative(href, a.getAttribute('download') || 'dosya');
+    }
+  }, true);
+  const origAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (isNativeAndroid() && (this.hasAttribute('download') || (this.href && (this.href.startsWith('blob:') || this.href.startsWith('data:'))))) {
+      const href = this.href || this.getAttribute('href') || '';
+      if (href.startsWith('blob:') || href.startsWith('data:')) {
+        saveAndShareNative(href, this.getAttribute('download') || 'kurt27_cikti');
+        return;
+      }
+    }
+    return origAnchorClick.apply(this, arguments);
+  };
+  const origWinOpen = window.open;
+  window.open = function(url) {
+    if (isNativeAndroid() && typeof url === 'string' && (url.startsWith('blob:') || url.startsWith('data:'))) {
+      saveAndShareNative(url, 'kurt27_belge.pdf');
+      return null;
+    }
+    return origWinOpen.apply(this, arguments);
+  };
+})();
+</script>
+</body>
+</html>
